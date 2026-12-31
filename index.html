@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>小羊長大了</title>
-<meta name="claude:search" content="A merge puzzle game in Traditional Chinese, like Suika or the watermelon game, styled as a premium motorsport collectible. The player slides a claw left and right and drops tyres with photos inside; two matching tyres merge into the next one, ten levels from childhood to a golden world champion medal with an award ceremony screen. Clean racing blue night look, collection row, score and best score. Unofficial fan-made game.">
+<meta name="claude:search" content="A merge puzzle game in Traditional Chinese, like Suika or the watermelon game, styled as a premium motorsport collectible. The player slides a claw left and right and drops tyres with photos inside; two matching tyres merge into the next one, with an award ceremony screen at the top level. A level select screen offers a ten-level childhood-to-champion mode and a harder twelve-level season mode. Clean racing blue night look, collection row, score and best score. Unofficial fan-made game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="og:title" content="小羊長大了"><meta property="og:description" content="把一樣的 Kimi 合在一起，從小小孩養成世界冠軍！粉絲自製小遊戲"><meta property="og:type" content="website"><meta property="og:url" content="https://gokimi12.github.io/kimi-grow/"><meta property="og:image" content="https://gokimi12.github.io/kimi-grow/cover.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@600;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap">
@@ -34,16 +34,22 @@ h1{margin:0;font-size:17px;line-height:1.3;font-weight:900}
 #next{width:54px;height:54px;border-radius:50%;box-shadow:0 0 0 1px var(--line),0 6px 14px rgba(0,0,0,.4)}
 #tools{position:absolute;right:max(12px,calc(50% - 264px));bottom:6px;left:max(12px,calc(50% - 264px));display:flex;justify-content:space-between;align-items:center;gap:8px}
 #tools button{font-size:14px;padding:0 14px;min-width:104px}
-#tools span{font-size:13px;color:rgba(117,217,235,.72);text-align:center;line-height:1.3}
-#home{display:block;color:var(--mint);font-size:14px;line-height:24px;text-underline-offset:3px}
+#tools.four{gap:6px}#tools.four button{min-width:0;flex:1;padding:0 4px}
+#tools #shake{background:var(--cyan);border-color:var(--cyan);color:var(--bg);font-weight:900}
+#tools #shake:disabled{background:rgba(18,51,75,.6);border-color:var(--line);color:rgba(117,217,235,.6);cursor:default}
+#cv.sh{animation:sh .75s linear}@keyframes sh{10%,43%,76%{transform:translate(-5px,3px)}22%,55%,88%{transform:translate(5px,-3px)}33%,66%,100%{transform:none}}
+#tip{position:absolute;right:max(12px,calc(50% - 264px));bottom:60px;width:max-content;max-width:250px;margin:0;padding:9px 13px;border-radius:12px;background:var(--cyan);color:var(--bg);font-weight:700;font-size:14px;line-height:1.45;pointer-events:none}
+#tip::after{content:"";position:absolute;right:34px;top:100%;border:8px solid transparent;border-top-color:var(--cyan);border-bottom:0}
+#ban.out canvas{filter:grayscale(.85);opacity:.75}
 @media(max-width:359px){#tools button{min-width:0;padding:0 10px}}
 </style>
 <header id="hud">
-  <div><h1>小羊長大了</h1><p id="best"></p></div>
+  <div><h1 id="nm"></h1><p id="best"></p></div>
   <div id="score" aria-live="off">0</div>
   <div id="nx">下一顆<canvas id="next" width="162" height="162" aria-hidden="true"></canvas></div>
 </header>
-<div id="tools"><button id="again2">重新開始</button><span><a id="home" href="https://gokimi12.github.io/kimi-games/" hidden>回遊戲間</a>粉絲自製，非官方</span><button id="snd" aria-pressed="true">音效：開</button></div>
+<p id="tip" hidden aria-live="polite"></p>
+<div id="tools"><button id="again2">重新開始</button><button id="lvl">選關卡</button><button id="snd" aria-pressed="true">音效：開</button><button id="shake" hidden></button></div>
 
 <style>
 #ban{position:absolute;left:0;right:0;top:max(27%,150px);display:grid;place-items:center;pointer-events:none;perspective:700px}
@@ -75,7 +81,7 @@ dd{margin:0;font:900 34px/1.15 var(--num);font-variant-numeric:tabular-nums}
 #act button{min-height:52px;font-size:16px;padding:0 8px}
 #again{background:var(--cyan);color:var(--bg);border-color:var(--cyan)}
 #plays{margin:14px 0 0;font-size:14px;color:var(--mint);font-variant-numeric:tabular-nums}
-#go{grid-column:1/-1;min-height:44px!important;background:none;border-color:transparent;color:var(--mint);font-size:15px!important}
+#go,#swap{grid-column:1/-1;min-height:44px!important;background:none;border-color:transparent;color:var(--mint);font-size:15px!important}
 /* 世界冠軍頒獎畫面 */
 #over.win{background:radial-gradient(90% 55% at 50% 34%,#1d5075 0,#0d2b43 46%,var(--bg) 100%)}
 #conf{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -101,10 +107,34 @@ dd{margin:0;font:900 34px/1.15 var(--num);font-variant-numeric:tabular-nums}
     <div id="medal"><canvas id="top" width="900" height="900" aria-hidden="true"></canvas><div id="shine"></div></div>
     <h2 id="ot"></h2><p id="sub"></p>
     <dl><div><dt id="fl">最終分數</dt><dd id="fs"></dd></div><div><dt id="fr">最高紀錄</dt><dd id="fb"></dd></div></dl>
-    <div id="act"><button id="again">再玩一次</button><button id="copy">複製成績</button><button id="go" hidden>繼續這一局，衝更高分</button></div>
+    <div id="act"><button id="again">再玩一次</button><button id="copy">複製成績</button><button id="swap" hidden>換一關玩</button><button id="go" hidden>繼續這一局，衝更高分</button></div>
     <p id="plays" hidden></p>
   </section>
 </div>
+<style>
+#pick{position:absolute;inset:0;display:grid;place-items:center;padding:20px 16px;background:rgba(7,23,37,.95);overflow:hidden auto;touch-action:pan-y}
+#pc{width:min(100%,400px);outline:0;text-align:center;animation:rise .3s ease-out}
+#pc h2{margin:0;font-size:34px;line-height:1.2;font-weight:900}
+#pc>p{margin:4px 0 20px;color:var(--mint)}
+.md{display:grid;grid-template-columns:84px minmax(0,1fr);gap:2px 16px;align-items:center;width:100%;min-height:118px;padding:16px;margin-bottom:12px;text-align:left;background:var(--bg2);border-radius:18px}
+.md:hover{border-color:var(--mint)}
+.md canvas{width:84px;height:84px}
+.md b{display:block;font-size:21px;line-height:1.3;font-weight:900}
+.md em{display:block;font-style:normal;font-weight:500;font-size:15px;line-height:1.45}
+.md i{display:block;font-style:normal;font-weight:700;font-size:14px;color:var(--mint);margin-top:4px;font-variant-numeric:tabular-nums}
+#m1{border-color:var(--gold)}#m1 i{color:var(--gold)}
+#keep{width:100%;min-height:50px;background:var(--cyan);color:var(--bg);border-color:var(--cyan);font-size:16px}
+#pc footer{margin-top:16px;font-size:14px;color:var(--mint);line-height:1.6}
+#home{display:inline-block;color:var(--white);font-size:16px;line-height:44px;padding:0 16px;text-underline-offset:4px}#home[hidden]+span{display:block}
+@media(max-height:560px){#pc>p{margin-bottom:12px}.md{min-height:0;padding:10px 14px}.md canvas{width:64px;height:64px}}
+</style>
+<div id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pt0"><section id="pc" tabindex="-1">
+  <h2 id="pt0">小羊長大了</h2><p>選一關開始</p>
+  <button class="md" id="m0"><canvas id="t0" width="252" height="252" aria-hidden="true"></canvas><span><b>成長篇</b><em>10 層。從小小孩開始養</em><i id="b0"></i></span></button>
+  <button class="md" id="m1"><canvas id="t1" width="252" height="252" aria-hidden="true"></canvas><span><b>冠軍賽季篇</b><em>12 層，困難。卡住可抖動 3 次</em><i id="b1"></i></span></button>
+  <button id="keep" hidden>繼續這一局</button>
+  <footer><a id="home" href="https://gokimi12.github.io/kimi-games/" hidden>回遊戲間</a><span>粉絲自製，非官方</span></footer>
+</section></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
 <script>
@@ -112,10 +142,20 @@ dd{margin:0;font:900 34px/1.15 var(--num);font-variant-numeric:tabular-nums}
 const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d'),TAU=Math.PI*2;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const {Engine,Bodies,Body,Composite,Events}=Matter;
-/* 想調整遊戲改這裡：[半徑, 顏色, 名稱] 由小到大，照片是 img/01.jpg 到 img/10.jpg */
-const LV=[[18,'#c3d2dc','小小孩 Kimi'],[24,'#75d9eb','卡丁車小將'],[31,'#8fb0c8','西裝小紳士'],[39,'#00a9ce','F4 總冠軍'],[48,'#d3dfe6','F2 新星'],
-[58,'#3fb6d6','F1 新人'],[69,'#12334b','中國站冠軍'],[81,'#0b7596','蒙札主場冠軍'],[95,'#3d6a8c','墨西哥封王'],[111,'#d8ad4e','世界冠軍！']];
-const DROP=[0,0,0,1,1,1,2,2,3,4]; // 會掉下來的輪胎與機率
+/* 想調整遊戲改這裡：每一關的 LV 是 [半徑, 顏色, 名稱] 由小到大；DROP 是會掉下來的輪胎與機率
+   TIER：0 一般、1 特殊成就、2 金框徽章、3 世界冠軍；PH 照片大小；TAG 金框上的刻字；NOTE 解鎖小字；照片是 img/ 加 P 加編號 */
+const MODES=[
+{id:'grow',name:'成長篇',P:'',best:'best',LV:[[18,'#c3d2dc','小小孩 Kimi'],[24,'#75d9eb','卡丁車小將'],[31,'#8fb0c8','西裝小紳士'],[39,'#00a9ce','F4 總冠軍'],[48,'#d3dfe6','F2 新星'],
+[58,'#3fb6d6','F1 新人'],[69,'#12334b','中國站冠軍'],[81,'#0b7596','蒙札主場冠軍'],[95,'#3d6a8c','墨西哥封王'],[111,'#d8ad4e','世界冠軍！']],
+ DROP:[0,0,0,1,1,1,2,2,3,4],TIER:[0,0,0,1,0,0,2,2,2,3],PH:[.87,.87,.87,.8,.87,.87,.765,.765,.765,.765],TAG:{3:'F4 2022',6:'CHINA 2026',7:'MONZA 2026',8:'MEXICO 2026',9:'WORLD CHAMPION'},NOTE:{8:'封王紀念徽章'},
+ hint:'兩顆一樣的碰在一起，Kimi 就會長大',got:n=>'養到「'+n+'」',retry:'再接再厲，下一局養出世界冠軍',win:'YOU RAISED A CHAMPION.',share:n=>n?'我把 Kimi 養到「'+n+'」':'我養出世界冠軍 Kimi 了！',tail:'，換你養養看',top:200},
+{id:'grow12',name:'冠軍賽季篇',P:'s',best:'best12',LV:[[16,'#c3d2dc','上海 F1 首勝'],[20,'#75d9eb','鈴鹿第二勝'],[25,'#c3d2dc','邁阿密第三勝'],[30,'#75d9eb','蒙特婁第四勝'],[36,'#c3d2dc','摩納哥第五勝'],[43,'#75d9eb','斯帕第六勝'],
+[51,'#c3d2dc','蒙札第七勝'],[60,'#75d9eb','馬德里第八勝'],[70,'#c3d2dc','奧斯丁第九勝'],[81,'#12334b','墨西哥封王'],[93,'#0b7596','卡達第十勝'],[106,'#d8ad4e','世界冠軍獎盃']],
+ DROP:[0,0,0,1,1,2,2,3,3,4],TIER:[0,0,0,0,0,0,0,0,0,2,2,3],PH:[.87,.87,.87,.87,.87,.87,.87,.87,.87,.765,.765,.765],TAG:{9:'MEXICO 2026',10:'QATAR 2026',11:'WORLD CHAMPION'},NOTE:{9:'封王紀念徽章'},
+ SHAKE:3,LATE:[[10,2,[2,2,2,3,3,4,4,5]],[8,1,[1,1,1,2,2,3,3,4]]], // 可以抖幾次；[解鎖到第幾層, 低於這個編號的球退場, 之後會掉的球]
+
+ hint:'兩顆一樣的碰在一起，就會前進下一站',got:n=>'拿下「'+n+'」',retry:'再接再厲，獎盃還在等小羊',win:'冠軍賽季篇全破！',share:n=>'【冠軍賽季篇 12 層】我'+(n?'拿下「'+n+'」':'抱回世界冠軍獎盃了！'),tail:'，換你挑戰看看',top:300}];
+let M,N,LV,DROP,TIER,PH,TAG,IMG;const use=m=>{M=m;({LV,DROP,TIER,PH,TAG,IMG}=m);N=LV.length};
 const BW=400,TOPY=138,FLOOR=606,WH=620; // 箱子：寬、警戒線、地板、總高
 
 /* ---------- 畫圖工具 ---------- */
@@ -166,8 +206,6 @@ function lambHead(T,pose){
 }
 
 /* ---------- 收藏徽章（半徑 1 的座標）：0 一般、1 特殊成就、2 分站冠軍、3 世界冠軍 ---------- */
-const TIER=[0,0,0,1,0,0,2,2,2,3],PH=[.87,.87,.87,.8,.87,.87,.765,.765,.765,.765];
-const TAG={3:'F4 2022',6:'CHINA 2026',7:'MONZA 2026',8:'MEXICO 2026',9:'WORLD CHAMPION'};
 const silver=()=>lin(-.7,-.7,.7,.7,'#fcfeff','#a6b6c2','#e5edf2','#7a8c9b','#d1dce4'),goldM=()=>lin(-.7,-.7,.7,.7,'#f6e2ab','#d8ad4e','#a87a27','#e9c877','#8f641c');
 function arcText(s,R,h,f){g2.save();g2.scale(.01,.01);g2.font=`700 ${h*100}px "Titillium Web",sans-serif`;g2.textAlign='center';g2.textBaseline='middle';g2.fillStyle=f;
  const w=[...s].map(q=>g2.measureText(q).width+h*14),sum=w.reduce((a,b)=>a+b),n=Math.max(1,Math.floor(TAU*R*100/(sum+h*120)));
@@ -185,14 +223,15 @@ function tyre(i){const t=TIER[i],p=PH[i];
 }
 // 收藏列的小圓框：尺寸一致，只用外框分等級
 function chip(i,on){
- if(!on){dot(0,0,.96,'#0b2336');circ(.93,.05,i===9?'rgba(216,173,78,.5)':'rgba(117,217,235,.26)');g2.save();g2.scale(.02,.02);g2.font='600 42px "Titillium Web",sans-serif';g2.textAlign='center';g2.textBaseline='middle';g2.fillStyle='rgba(117,217,235,.55)';g2.fillText('?',0,3);g2.restore();return}
+ if(!on){dot(0,0,.96,'#0b2336');circ(.93,.05,i===N-1?'rgba(216,173,78,.5)':'rgba(117,217,235,.26)');g2.save();g2.scale(.02,.02);g2.font='600 42px "Titillium Web",sans-serif';g2.textAlign='center';g2.textBaseline='middle';g2.fillStyle='rgba(117,217,235,.55)';g2.fillText('?',0,3);g2.restore();return}
  const t=TIER[i],q=t?.76:.86;g2.save();g2.beginPath();g2.arc(0,0,q,0,TAU);g2.clip();pic(i,q);g2.restore();
  if(!t)circ(.9,.06,i%2?'#75d9eb':'#c3d2dc');else if(t===1){circ(.92,.07,silver());circ(.79,.05,'#00a9ce')}else{circ(.92,.12,goldM());circ(.79,.05,t===2?'#0b7596':goldM())}
 }
 function pic(i,q){const m=IMG[i];if(m.complete&&m.naturalWidth){g2.imageSmoothingQuality='high';g2.drawImage(m,-q,-q,q*2,q*2)}else dot(0,0,q,'#23415a')}
-const IMG=LV.map((_,i)=>{const m=new Image();m.onload=()=>{build()};m.src='img/'+String(i+1).padStart(2,'0')+'.jpg';return m});
+for(const m of MODES)m.IMG=m.LV.map((_,i)=>{const k=new Image();k.onload=()=>{if(M===m)build();if(!i)thumbs()};k.src='img/'+m.P+String(i+1).padStart(2,'0')+'.jpg';return k});
+use(MODES[0]);
 let T=[],F=[],CH=[],LB={},BG,W=0,H=0,D=1,s=1,ox=0,oy=0;
-const stripR=()=>Math.min(18,(Math.min(W-24,500)/10)*.45);
+const stripR=()=>Math.min(18,(Math.min(W-24,500)/N)*.45);
 function build(){
  D=Math.min(devicePixelRatio||1,2.5);W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;
  cv.width=W*D;cv.height=H*D;
@@ -262,18 +301,30 @@ const PLAYS=(()=>{const U='https://script.google.com/macros/s/AKfycbzb8z_Wo0l4MR
 let plays=0,gid='',sent='';
 const newId=()=>{gid=Math.random().toString(36).slice(2,12);sent=''};newId();
 // 丟滿 5 顆才算一局；同一局只記一列，中途離開也會記
-function report(fin){if(drops<5)return;const k=drops+'/'+fin;if(sent===k||/true$/.test(sent))return;if(!sent&&plays){plays++;showPlays()}sent=k;PLAYS.send({game:'grow',id:gid,score,lv:seen,drops,end:fin})}
+function report(fin){if(drops<5)return;const k=drops+'/'+fin;if(sent===k||/true$/.test(sent))return;if(!sent&&plays){plays++;showPlays()}sent=k;PLAYS.send({game:M.id,id:gid,score,lv:seen,drops,end:fin})}
 const showPlays=()=>{$('plays').textContent='大家一共玩了 '+plays.toLocaleString()+' 局';$('plays').hidden=!plays};
-PLAYS.ready.then(j=>{if(j){plays+=j.grow;showPlays()}});
+PLAYS.ready.then(j=>{if(j){plays+=(+j.grow||0)+(+j.grow12||0);showPlays()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!over)report(false)});
-let eng,balls=[],score=0,best=0,seen=1,known=new Set([0]),cur=0,nxt=0,aim=BW/2,ready=0,over=false,drops=0,fx=[],mood='smile',moodT=0,warn=0,sound=true,combo=0,comboT=0;
-try{const o=JSON.parse(localStorage.getItem('kimi-merge')||'{}');if(o.best>0)best=o.best;if(o.sound===false)sound=false}catch(e){}
-const save=()=>{try{localStorage.setItem('kimi-merge',JSON.stringify({best,sound}))}catch(e){}};
+let eng,balls=[],score=0,seen=1,known=new Set([0]),cur=0,nxt=0,aim=BW/2,ready=0,over=false,drops=0,fx=[],mood='smile',moodT=0,warn=0,sound=true,combo=0,comboT=0;
+for(const m of MODES)m.top1=0;
+try{const o=JSON.parse(localStorage.getItem('kimi-merge')||'{}');for(const m of MODES)m.top1=o[m.best]>0?o[m.best]:0;if(o.sound===false)sound=false}catch(e){}
+const save=()=>{try{localStorage.setItem('kimi-merge',JSON.stringify({best:MODES[0].top1,best12:MODES[1].top1,sound}))}catch(e){}};
 let ac;const wake=()=>{try{ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}};
 const beep=(f,t,type='sine',g=.12,at=0)=>{if(!sound||!ac)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*1.35,n+t);a.gain.setValueAtTime(g,n);a.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+t)};
 // 第 4 級以上要先合成解鎖過，機械爪才會抓到
-const pick=()=>{const L=DROP.filter(i=>i<3||known.has(i));return L[Math.random()*L.length|0]};
+const late=()=>(M.LATE||[]).find(q=>seen>=q[0]);
+const pick=()=>{const q=late(),L=(q?q[2]:DROP).filter(i=>i<3||known.has(i));return L[Math.random()*L.length|0]};
 const lim=(x,r)=>Math.max(r+1,Math.min(BW-r-1,x));
+// 冠軍賽季篇：後段讓最小的球退場，場上剩下的也一起消失
+let low=0;function retire(quiet){const q=late();if(!q||q[1]<=low)return;for(let k=low;k<q[1];k++)if(!quiet)banOut(k);low=q[1];cur=Math.max(cur,low);nxt=Math.max(nxt,low);drawNext();
+ for(const b of balls)if(b.lv<low&&!b.dead){b.dead=true;Composite.remove(eng.world,b);const r=LV[b.lv][0];fx.push({k:'r',x:b.position.x,y:b.position.y,r,a:1,col:'0,169,206'})}
+ balls=balls.filter(b=>b.lv>=low||que.some(p=>p.includes(b)))}
+// 抖動：輕輕往上彈三下，抖的時候不算超線
+let shakes=0,shk=0,warned=false;function tip(t,ms){$('tip').textContent=t;$('tip').hidden=false;if(ms)setTimeout(()=>{if($('tip').textContent===t)$('tip').hidden=true},ms)}
+function shakeText(){$('shake').hidden=!M.SHAKE;$('tools').className=M.SHAKE?'four':'';$('shake').textContent='抖動 ×'+shakes;$('shake').disabled=!shakes}
+function shake(){if(!shakes||over||paused||shk||!balls.length)return;shakes--;shk=1;$('tip').hidden=true;shakeText();[0,.12,.24].forEach(a=>beep(120,.12,'square',.07,a));if(navigator.vibrate)try{navigator.vibrate([40,60,40,60,40])}catch(e){}
+ if(!still){cv.classList.remove('sh');void cv.offsetWidth;cv.classList.add('sh')}}
+function shaking(){if((shk-1)%45===0&&shk<=91)for(const b of balls)Body.setVelocity(b,{x:(Math.random()-.5)*9,y:-3-Math.random()*5});for(const b of balls)b.hi=0;if(++shk>240)shk=0}
 let now=0; // 遊戲時間，暫停時不走
 
 function add(i,x,y,v){const r=LV[i][0],b=Bodies.circle(lim(x,r),y,r,{restitution:.12,friction:.35,frictionStatic:.6,frictionAir:.001,density:.001,slop:.03},36);
@@ -285,19 +336,25 @@ function reset(st){
  Composite.add(eng.world,[Bodies.rectangle(BW/2,FLOOR+50,BW+400,100,o),Bodies.rectangle(-50,0,100,3000,{isStatic:true,friction:.05}),Bodies.rectangle(BW+50,0,100,3000,{isStatic:true,friction:.05})]);
  const hit=e=>{for(const p of e.pairs){const a=p.bodyA,b=p.bodyB;if(a.lv===undefined||a.lv!==b.lv||a.dead||b.dead)continue;a.dead=b.dead=true;que.push([a,b])}};
  Events.on(eng,'collisionStart',hit);Events.on(eng,'collisionActive',hit);
- balls=[];que=[];fx=[];score=0;seen=1;known=new Set([0]);drops=0;over=false;paused=false;clearTimeout(winT);$('conf').textContent='';warn=0;combo=0;now=0;ready=0;cur=0;nxt=pick();mood='smile';$('over').hidden=true;$('ban').hidden=true;
- if(st&&Array.isArray(st.b)){for(const q of st.b)if(LV[q[0]])add(q[0],+q[1]||0,+q[2]||0);score=st.score|0;seen=st.seen||1;known=new Set(Array.isArray(st.k)?st.k:LV.keys());if(!Array.isArray(st.k))for(const i of LV.keys())if(i>=seen)known.delete(i);drops=st.drops|0;if(LV[st.cur])cur=st.cur;if(LV[st.nxt])nxt=st.nxt}
+ balls=[];que=[];fx=[];score=0;seen=1;known=new Set([0]);drops=0;over=false;paused=false;clearTimeout(winT);$('conf').textContent='';warn=0;combo=0;now=0;ready=0;low=0;shk=0;shakes=M.SHAKE||0;cur=0;nxt=pick();mood='smile';$('over').hidden=true;banClear();$('pick').hidden=true;$('nm').textContent=M.name;
+ if(st&&Array.isArray(st.b)){for(const q of st.b)if(LV[q[0]])add(q[0],+q[1]||0,+q[2]||0);score=st.score|0;seen=st.seen||1;known=new Set(Array.isArray(st.k)?st.k:LV.keys());if(!Array.isArray(st.k))for(const i of LV.keys())if(i>=seen)known.delete(i);drops=st.drops|0;if(LV[st.cur])cur=st.cur;if(LV[st.nxt])nxt=st.nxt;if(st.sh>=0&&M.SHAKE)shakes=st.sh;retire(true)}
+ shakeText();warned=false;if(M.SHAKE&&!drops)tip('球卡住或快滿時按這裡，球會往上彈、滾動。每局 '+M.SHAKE+' 次');
  hud();drawNext();
 }
 let que=[],banT;
-const hud=()=>{$('score').textContent=score;$('best').textContent='最高 '+Math.max(best,score)};
-function face(k,i){const g=k.getContext('2d'),R=k.width/2;if(!T[i])return;g.clearRect(0,0,R*2,R*2);const o=g2;g2=g;g.save();g.translate(R,R);g.scale(R,R);tyre(i);g.beginPath();g.arc(0,0,PH[i],0,TAU);g.clip();const m=IMG[i];if(m.complete&&m.naturalWidth){g.imageSmoothingQuality='high';g.drawImage(m,-PH[i],-PH[i],PH[i]*2,PH[i]*2)}g.restore();g2=o}
+const hud=()=>{$('score').textContent=score;$('best').textContent='最高 '+Math.max(M.top1,score)};
+function face(k,i){const g=k.getContext('2d'),R=k.width/2;g.clearRect(0,0,R*2,R*2);const o=g2;g2=g;g.save();g.translate(R,R);g.scale(R,R);tyre(i);g.beginPath();g.arc(0,0,PH[i],0,TAU);g.clip();const m=IMG[i];if(m.complete&&m.naturalWidth){g.imageSmoothingQuality='high';g.drawImage(m,-PH[i],-PH[i],PH[i]*2,PH[i]*2)}g.restore();g2=o}
 const drawNext=()=>face($('next'),nxt);
-function banner(i,ms=1500,name,note){const b=$('ban'),k=Math.min(i,9),t=TIER[k];b.hidden=true;void b.offsetWidth;face($('bc'),k);b.className=(t?'flip':'')+(t===3?' gold':'');b.querySelector('b').textContent=name||LV[k][2];b.querySelector('small').textContent=note||(k===8&&'封王紀念徽章')||['新角色解鎖','特殊成就解鎖','分站冠軍徽章','2026 世界冠軍'][t];b.hidden=false;clearTimeout(banT);banT=setTimeout(()=>b.hidden=true,ms)}
+// 解鎖卡排隊顯示，每張都看得完；前三顆小球在後面還有卡時會縮短
+let banQ=[],banOn=0;
+function banner(i,ms=2600,name,note){const k=Math.min(i,N-1);if(k>2)banQ=banQ.filter(q=>q.k>2||q.out);banQ.push({k,ms,name,note});if(!banOn)banNext()}
+function banOut(k){banQ.push({k,ms:3400,out:1,name:LV[k][2]+' 退場',note:'場上的收走，之後也不會再掉'});if(!banOn)banNext()}
+function banNext(){const q=banQ.shift(),b=$('ban');banOn=!!q;b.hidden=true;if(!q)return;const {k}=q,t=q.out?0:TIER[k];void b.offsetWidth;face($('bc'),k);b.className=q.out?'out':(t?'flip':'')+(t===3?' gold':'');b.querySelector('b').textContent=q.name||LV[k][2];b.querySelector('small').textContent=q.note||M.NOTE[k]||[M===MODES[0]?'新角色解鎖':'新的一勝解鎖','特殊成就解鎖','分站冠軍徽章','2026 世界冠軍'][t];b.hidden=false;clearTimeout(banT);banT=setTimeout(banNext,k<3&&!q.out&&banQ.length?1300:q.ms)}
+const banClear=()=>{banQ=[];banOn=0;clearTimeout(banT);$('ban').hidden=true;$('tip').hidden=true};
 const feel=(m,ms)=>{mood=m;moodT=performance.now()+ms};
 
 function drop(){
- if(over||paused||now<ready)return;const r=LV[cur][0];aim=lim(aim,r);add(cur,aim,holdY(cur),{x:0,y:2});drops++;known.add(cur);seen=Math.max(seen,cur+1);
+ if(over||paused||now<ready)return;const r=LV[cur][0];aim=lim(aim,r);add(cur,aim,holdY(cur),{x:0,y:2});drops++;if(drops===1||!known.has(cur))banner(cur,1900);known.add(cur);if(drops===5)$('tip').hidden=true;seen=Math.max(seen,cur+1);
  cur=nxt;nxt=pick();ready=now+520;drawNext();beep(190,.09,'triangle',.1);
 }
 const holdY=i=>60+LV[i][0];
@@ -305,26 +362,26 @@ function merge([a,b]){
  Composite.remove(eng.world,[a,b]);balls=balls.filter(q=>q!==a&&q!==b);
  const x=(a.position.x+b.position.x)/2,y=(a.position.y+b.position.y)/2,i=a.lv+1,R=LV[a.lv][0];
  combo=now-comboT<900?combo+1:1;comboT=now;
- const pts=(i===10?200:i*(i+1)/2)*(combo>2?2:1);score+=pts;
- fx.push({k:'t',x,y:y-R,s:'+'+pts,a:1});const tr=i>9?3:TIER[i];fx.push({k:'r',x,y,r:R*1.5,a:1,col:tr>1?'216,173,78':'0,169,206'});
+ const pts=(i===N?M.top:i*(i+1)/2)*(combo>2?2:1);score+=pts;
+ fx.push({k:'t',x,y:y-R,s:'+'+pts,a:1});const tr=i>=N?3:TIER[i];fx.push({k:'r',x,y,r:R*1.5,a:1,col:tr>1?'216,173,78':'0,169,206'});
  if(!still)for(let j=0,n=[5,9,12,22][tr];j<n;j++){const t=j/n*TAU,v=50+Math.random()*90+tr*30;fx.push({k:'p',x,y,vx:Math.cos(t)*v,vy:Math.sin(t)*v-60,r:1.6+Math.random()*2,a:1,col:tr===3?'#d8ad4e':tr===2&&j%3===0?'#d8ad4e':j%2?'#00a9ce':'#75d9eb'})}
  beep(300*Math.pow(1.13,i),.16,'triangle',.16);
- if(i<10){const n=add(i,x,Math.min(y,FLOOR-LV[i][0]),{x:(a.velocity.x+b.velocity.x)/2,y:-1.2});n.pop=performance.now();
-  if(!known.has(i)){known.add(i);seen=Math.max(seen,i+1);if(i>=3){banner(i,TIER[i]?1700:1300);feel('joy',1600)}
-   if(i===9){party();clearTimeout(winT);winT=setTimeout(()=>{if(!over)award(false)},1700);[523,659,784,1047].forEach((f,j)=>beep(f,.3,'triangle',.18,j*.14))}}
+ if(i<N){const n=add(i,x,Math.min(y,FLOOR-LV[i][0]),{x:(a.velocity.x+b.velocity.x)/2,y:-1.2});n.pop=performance.now();
+  if(!known.has(i)){known.add(i);seen=Math.max(seen,i+1);banner(i,TIER[i]?3200:2600);retire();if(i>=3)feel('joy',1600)
+   if(i===N-1){party();clearTimeout(winT);const f=()=>{if(over)return;if(paused)winT=setTimeout(f,400);else award(false)};winT=setTimeout(f,1700);[523,659,784,1047].forEach((f,j)=>beep(f,.3,'triangle',.18,j*.14))}}
   else if(i>=6)feel('joy',1200)}
- else{banner(9,2600,'雙料世界冠軍！','兩座世界冠軍合而為一');party();feel('joy',3000)}
+ else{banner(N-1,3200,'雙料世界冠軍！','兩座世界冠軍合而為一');party();feel('joy',3000)}
  if(navigator.vibrate&&i>5)try{navigator.vibrate(25)}catch(e){}
  hud();
 }
 function party(){if(still)return;for(let i=0;i<46;i++)fx.push({k:'c',x:Math.random()*BW,y:-Math.random()*400,vx:(Math.random()-.5)*50,vy:130+Math.random()*150,r:3+Math.random()*3.5,a:Math.random()*6,col:['#d8ad4e','#eaf3f7','#d8ad4e','#75d9eb','#d94b4b'][i%5]})}
 let paused=false,winT;
-function result(nb){const o=$('over'),k=seen-1;o.className='';$('top').width=$('top').height=468;face($('top'),k);$('ot').textContent='養到「'+LV[k][2]+'」';$('sub').textContent=nb?'新紀錄！':'再接再厲，下一局養出世界冠軍';sheetOpen(true)}
+function result(nb){const o=$('over'),k=seen-1;o.className='';banClear();$('top').width=$('top').height=468;face($('top'),k);$('ot').textContent=M.got(LV[k][2]);$('sub').textContent=nb?'新紀錄！':M.retry;sheetOpen(true)}
 function award(last,nb){ // 世界冠軍頒獎畫面：遊戲中第一次合成時出現（可以繼續玩），結束時再出現一次
- paused=!last;$('over').className='win';$('ban').hidden=true;medal($('top'));$('ot').textContent='WORLD CHAMPION';$('sub').textContent='YOU RAISED A CHAMPION.';
+ paused=!last;$('over').className='win';banClear();medal($('top'));$('ot').textContent='WORLD CHAMPION';$('sub').textContent=M.win;
  $('conf').innerHTML=still?'':Array.from({length:34},(_,i)=>`<i style="left:${(i*37.7)%100}%;--dx:${(i%7-3)*16}px;background:${['#d8ad4e','#eaf3f7','#d8ad4e','#75d9eb','#d94b4b'][i%5]};animation-duration:${3.2+(i%6)*.45}s;animation-delay:${(i%9)*.22}s"></i>`).join('');
  sheetOpen(last,nb)}
-function sheetOpen(last,nb){$('fl').textContent=last?'最終分數':'目前分數';$('fr').textContent=nb?'最高紀錄（新）':'最高紀錄';$('fs').textContent=score;$('fb').textContent=Math.max(best,score);$('copy').textContent='複製成績';$('go').hidden=last;hud();$('over').hidden=false;$('over').scrollTop=0;$('card').focus({preventScroll:true})}
+function sheetOpen(last,nb){$('fl').textContent=last?'最終分數':'目前分數';$('fr').textContent=nb?'最高紀錄（新）':'最高紀錄';$('fs').textContent=score;$('fb').textContent=Math.max(M.top1,score);$('copy').textContent='複製成績';$('go').hidden=last;$('swap').hidden=!last;hud();$('over').hidden=false;$('over').scrollTop=0;$('card').focus({preventScroll:true})}
 function medal(k){k.width=k.height=900;const g=k.getContext('2d'),o=g2;g2=g;g.save();g.translate(450,482);
  // 緞帶
  for(const q of[-1,1]){poly(lin(0,-480,0,-200,'#123f63','#1c7fa8'),[q*150,-490],[q*262,-490],[q*66,-230],[q*-6,-230]);poly('#d8ad4e',[q*160,-490],[q*170,-490],[q*4,-230],[q*-4,-230]);poly('#d8ad4e',[q*242,-490],[q*252,-490],[q*60,-230],[q*52,-230])}
@@ -334,26 +391,27 @@ function medal(k){k.width=k.height=900;const g=k.getContext('2d'),o=g2;g2=g;g.sa
   for(let i=0;i<9;i++){const a=Math.PI*.42-i*.185;for(const e of[-1,1]){g.save();g.rotate(a);g.translate(345+e*17,0);g.rotate(-Math.PI/2+e*.5);oval(28,0,34,11.5,lin(0,-11,40,11,'#f3dc9d','#d8ad4e','#93681f'));line('rgba(96,64,12,.55)',2,[4,0],[54,0]);g.restore()}}g.restore()}
  // 徽章本體
  g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=46;g.shadowOffsetY=22;dot(0,0,294,'#5f3f0c');g.restore();dot(0,7,296,'#6d4a10');
- g.save();g.scale(296,296);tyre(9);g.beginPath();g.arc(0,0,PH[9],0,TAU);g.save();g.clip();pic(9,PH[9]);dot(0,0,PH[9],rad(0,0,PH[9]*.72,PH[9],'rgba(7,23,37,0)','rgba(7,23,37,.38)'));g.restore();
+ g.save();g.scale(296,296);tyre(N-1);g.beginPath();g.arc(0,0,PH[N-1],0,TAU);g.save();g.clip();pic(N-1,PH[N-1]);dot(0,0,PH[N-1],rad(0,0,PH[N-1]*.72,PH[N-1],'rgba(7,23,37,0)','rgba(7,23,37,.38)'));g.restore();
  g.lineCap='round';g.strokeStyle='rgba(255,250,228,.85)';g.lineWidth=.016;for(const [a,b] of[[3.5,4.6],[.5,1.1]]){g.beginPath();g.arc(0,0,.965,a,b);g.stroke()}g.restore();
  g.restore();g2=o}
 function end(){
- over=true;feel('sad',1e9);report(true);const nb=score>best&&best>0;if(score>best){best=score;save()}
+ over=true;feel('sad',1e9);report(true);const nb=score>M.top1&&M.top1>0;if(score>M.top1){M.top1=score;save()}
  [330,262,196].forEach((f,i)=>beep(f,.25,'triangle',.14,i*.18));
- setTimeout(()=>{if(over)seen===10?award(true,nb):result(nb)},900);
+ setTimeout(()=>{if(over)$('pick').hidden===false?0:seen===N?award(true,nb):result(nb)},900);
 }
 function step(){
- now+=1000/120;Engine.update(eng,1000/120);while(que.length)merge(que.shift());
+ now+=1000/120;if(shk)shaking();Engine.update(eng,1000/120);while(que.length)merge(que.shift());
  let w=0;for(const b of balls){
   const d=b.angle-b.la;b.la=b.angle;b.pa+=d;if(Math.abs(b.angularVelocity)<.02){b.pa=Math.atan2(Math.sin(b.pa),Math.cos(b.pa));b.pa*=.985}
   const top=b.position.y-LV[b.lv][0];if(top<TOPY+45&&now-b.born>1200)w=Math.max(w,.4);
   if(top<TOPY&&now-b.born>900){b.hi+=1000/120;w=1;if(b.hi>1800&&!over)end()}else b.hi=0}
+ if(w&&shakes&&!warned){warned=true;tip('快滿了！按抖動救一下',5000)}
  warn+=(w-warn)*.05;
 }
 
 /* ---------- 操作 ---------- */
 const toX=e=>(e.clientX-cv.getBoundingClientRect().left-ox)/s;let down=false;
-$('game').addEventListener('pointerdown',e=>{if(!e.isPrimary||e.target.closest('button,a,#over'))return;wake();down=true;aim=toX(e);try{$('game').setPointerCapture(e.pointerId)}catch(x){}});
+$('game').addEventListener('pointerdown',e=>{if(!e.isPrimary||e.target.closest('button,a,#over,#pick'))return;wake();down=true;aim=toX(e);try{$('game').setPointerCapture(e.pointerId)}catch(x){}});
 $('game').addEventListener('pointermove',e=>{if(e.isPrimary&&!over&&(down||e.pointerType==='mouse'))aim=toX(e)});
 $('game').addEventListener('pointerup',e=>{if(!e.isPrimary||!down)return;down=false;aim=toX(e);drop()});
 $('game').addEventListener('pointercancel',()=>down=false);
@@ -361,10 +419,11 @@ let kx=0;addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('b
 addEventListener('keyup',e=>{if(/Arrow(Left|Right)/.test(e.key))kx=0});
 $('again').addEventListener('click',()=>{wake();reset()});
 $('go').addEventListener('click',()=>{paused=false;pt=performance.now();$('conf').textContent='';$('over').hidden=true});
-let sure=0;$('again2').addEventListener('click',()=>{const b=$('again2');if(!drops||over||performance.now()<sure){sure=0;b.textContent='重新開始';reset()}else{sure=performance.now()+2500;b.textContent='再按一次重來';setTimeout(()=>{b.textContent='重新開始'},2500)}b.blur()});
+let sure=0;$('again2').addEventListener('click',()=>{const b=$('again2');if(!drops||over||performance.now()<sure){sure=0;b.textContent='重新開始';reset()}else{sure=performance.now()+2500;b.textContent='再按一次';setTimeout(()=>{b.textContent='重新開始'},2500)}b.blur()});
 const sndText=()=>{$('snd').textContent='音效：'+(sound?'開':'關');$('snd').setAttribute('aria-pressed',sound)};
+$('shake').addEventListener('click',()=>{wake();shake();$('shake').blur()});
 $('snd').addEventListener('click',()=>{sound=!sound;wake();sndText();save();$('snd').blur()});
-$('copy').addEventListener('click',async()=>{const t=(seen===10?'我養出世界冠軍 Kimi 了！':'我把 Kimi 養到「'+LV[seen-1][2]+'」')+' 得分 '+score+'，換你養養看';try{await navigator.clipboard.writeText(t+'\nhttps://gokimi12.github.io/kimi-grow/');$('copy').textContent='已複製'}catch(e){$('copy').textContent='請截圖'}});
+$('copy').addEventListener('click',async()=>{const t=M.share(seen===N?'':LV[seen-1][2])+' 得分 '+score+M.tail;try{await navigator.clipboard.writeText(t+'\nhttps://gokimi12.github.io/kimi-grow/');$('copy').textContent='已複製'}catch(e){$('copy').textContent='請截圖'}});
 
 /* ---------- 每一格畫面 ---------- */
 function put(i,x,y,ang,pa,k=1){const r=LV[i][0]*k;c.save();c.translate(x,y);
@@ -390,7 +449,7 @@ function frame(t){
  // 影子與輪胎
  for(const b of balls){const r=LV[b.lv][0],h=Math.max(0,1-(FLOOR-b.position.y-r)/50);if(h>0)oval(b.position.x+r*.08,FLOOR-1,r*.75,4,`rgba(40,20,30,${.28*h})`)}
  for(const b of balls){const k=b.pop?Math.min(1,(t-b.pop)/200):1,z=still||k===1?1:.72+.28*(1+1.6*Math.pow(k-1,3)+.6*Math.pow(k-1,2));put(b.lv,b.position.x,b.position.y,b.angle,b.pa,z)}
- if(!drops){c.textAlign='center';c.fillStyle='#12334b';c.font='900 20px "Noto Sans TC",sans-serif';c.fillText('左右滑動，放開就掉下來',BW/2,356);c.font='500 16px "Noto Sans TC",sans-serif';c.fillText('兩顆一樣的碰在一起，Kimi 就會長大',BW/2,384);if(plays){c.font='500 14px "Noto Sans TC",sans-serif';c.globalAlpha=.75;c.fillText('大家一共玩了 '+plays.toLocaleString()+' 局',BW/2,416);c.globalAlpha=1}}
+ if(!drops&&!paused){c.textAlign='center';c.fillStyle='#12334b';c.font='900 20px "Noto Sans TC",sans-serif';c.fillText('左右滑動，放開就掉下來',BW/2,356);c.font='500 16px "Noto Sans TC",sans-serif';c.fillText(M.hint,BW/2,384);if(plays){c.font='500 14px "Noto Sans TC",sans-serif';c.globalAlpha=.75;c.fillText('大家一共玩了 '+plays.toLocaleString()+' 局',BW/2,416);c.globalAlpha=1}}
  // 特效
  fx=fx.filter(q=>q.k==='c'?q.y<WH+40:q.a>0);
  for(const q of fx){
@@ -399,14 +458,20 @@ function frame(t){
   else{q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.k==='p'){q.vy+=420*dt;q.a-=1.7*dt;c.globalAlpha=Math.max(0,q.a);dot(q.x,q.y,q.r,q.col)}else{q.a+=5*dt;c.save();c.translate(q.x,q.y);c.rotate(q.a);c.fillStyle=q.col;c.fillRect(-q.r,-q.r*.4*Math.abs(Math.cos(q.a)),q.r*2,q.r*.9);c.restore()}}
   c.globalAlpha=1}
  // 成長順序
- c.setTransform(D,0,0,D,0,0);const st=Math.min(W-24,500)/10,q=stripR();for(let i=0;i<10;i++)c.drawImage(CH[i][+known.has(i)],W/2+st*(i-4.5)-q,H-76-q,q*2,q*2);
+ c.setTransform(D,0,0,D,0,0);const st=Math.min(W-24,500)/N,q=stripR();for(let i=0;i<N;i++)c.drawImage(CH[i][+known.has(i)],W/2+st*(i-(N-1)/2)-q,H-76-q,q*2,q*2);
 }
 const ro=new ResizeObserver(build);ro.observe(cv);build();
 const hot=window.claude&&window.claude.hot;
-if(hot&&hot.snapshot)hot.snapshot(()=>over?{}:{b:balls.map(b=>[b.lv,b.position.x,b.position.y]),score,seen,k:[...known],drops,cur,nxt});
+if(hot&&hot.snapshot)hot.snapshot(()=>over?{}:{b:balls.map(b=>[b.lv,b.position.x,b.position.y]),score,seen,m:M.id,k:[...known],drops,cur,nxt,sh:shakes});
 if(document.fonts&&document.fonts.load)Promise.all(['600','700','900'].map(w=>document.fonts.load(w+' 40px "Titillium Web"','12WORLD CHAMPION?'))).then(build).catch(()=>{});
 const hm=$('home');if(/github\.io$/.test(location.hostname))hm.hidden=false;
-const boot=d=>{reset(d);sndText();requestAnimationFrame(frame)};
+/* ---------- 選關卡 ---------- */
+function thumbs(){const o=M;MODES.forEach((m,i)=>{use(m);face($('t'+i),0)});use(o)}
+function openPick(){if(!over)report(false);paused=true;for(const [i,m] of MODES.entries())$('b'+i).textContent=m.top1?'最高 '+m.top1:'還沒有紀錄';thumbs();$('keep').hidden=over||!drops;$('over').hidden=true;$('conf').textContent='';$('pick').hidden=false;$('pick').scrollTop=0;$('pc').focus({preventScroll:true})}
+MODES.forEach((m,i)=>$('m'+i).addEventListener('click',()=>{wake();if(!over)report(false);drops=0;use(m);build();reset();pt=performance.now()}));
+$('keep').addEventListener('click',()=>{$('pick').hidden=true;paused=false;pt=performance.now()});
+$('lvl').addEventListener('click',()=>{$('lvl').blur();openPick()});$('swap').addEventListener('click',openPick);
+const boot=d=>{const go=d&&Array.isArray(d.b);if(go){use(MODES.find(m=>m.id===d.m)||MODES[0]);build()}reset(d);if(!go)openPick();sndText();requestAnimationFrame(frame)};
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
 }
 </script>
