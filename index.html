@@ -148,13 +148,13 @@ const MODES=[
 {id:'grow',name:'成長篇',P:'',best:'best',few:'few',LV:[[18,'#c3d2dc','小小孩 Kimi'],[24,'#75d9eb','卡丁車小將'],[31,'#8fb0c8','西裝小紳士'],[39,'#00a9ce','F4 總冠軍'],[48,'#d3dfe6','F2 新星'],
 [58,'#3fb6d6','F1 新人'],[69,'#12334b','中國站冠軍'],[81,'#0b7596','蒙札主場冠軍'],[95,'#3d6a8c','墨西哥封王'],[111,'#d8ad4e','世界冠軍！']],
  DROP:[0,0,0,1,1,1,2,2,3,4],TIER:[0,0,0,1,0,0,2,2,2,3],PH:[.87,.87,.87,.8,.87,.87,.765,.765,.765,.765],TAG:{3:'F4 2022',6:'CHINA 2026',7:'MONZA 2026',8:'MEXICO 2026',9:'WORLD CHAMPION'},NOTE:{8:'封王紀念徽章'},
- hint:'兩顆一樣的碰在一起，Kimi 就會長大',got:n=>'養到「'+n+'」',retry:'再接再厲，下一局養出世界冠軍',win:'YOU RAISED A CHAMPION.',share:n=>'我把 Kimi 養到「'+n+'」',cup:n=>'我用 '+n+' 顆養出世界冠軍 Kimi 了！',tail:'，換你養養看'},
+ hint:'兩顆一樣的碰在一起，Kimi 就會長大',got:n=>'養到「'+n+'」',retry:'再接再厲，下一局養出世界冠軍',win:'YOU RAISED A CHAMPION.',share:n=>'我把 F1 車手 Kimi 養到「'+n+'」',cup:n=>'我只用 '+n+' 顆球，就把 F1 車手 Kimi 養成世界冠軍了！',call:'把一樣的照片合在一起，從小小孩養成世界冠軍，換你養養看'},
 {id:'grow12',name:'冠軍賽季篇',P:'s',best:'best12',few:'few12',LV:[[16,'#c3d2dc','上海 F1 首勝'],[20,'#75d9eb','鈴鹿第二勝'],[25,'#c3d2dc','邁阿密第三勝'],[30,'#75d9eb','蒙特婁第四勝'],[36,'#c3d2dc','摩納哥第五勝'],[43,'#75d9eb','斯帕第六勝'],
 [51,'#c3d2dc','蒙札第七勝'],[60,'#75d9eb','馬德里第八勝'],[70,'#c3d2dc','奧斯丁第九勝'],[81,'#12334b','墨西哥封王'],[93,'#0b7596','卡達第十勝'],[106,'#d8ad4e','世界冠軍獎盃']],
  DROP:[0,0,0,1,1,2,2,3,3,4],TIER:[0,0,0,0,0,0,0,0,0,2,2,3],PH:[.87,.87,.87,.87,.87,.87,.87,.87,.87,.765,.765,.765],TAG:{9:'MEXICO 2026',10:'QATAR 2026',11:'WORLD CHAMPION'},NOTE:{9:'封王紀念徽章'},
  SHAKE:3,LATE:[[10,2,[2,2,2,3,3,4,4,5]],[8,1,[1,1,1,2,2,3,3,4]]], // 可以抖幾次；[解鎖到第幾層, 低於這個編號的球退場, 之後會掉的球]
 
- hint:'兩顆一樣的碰在一起，就會前進下一站',got:n=>'拿下「'+n+'」',retry:'再接再厲，獎盃還在等小羊',win:'冠軍賽季篇全破！',share:n=>'【冠軍賽季篇 12 層】我拿下「'+n+'」',cup:n=>'【冠軍賽季篇 12 層】我用 '+n+' 顆抱回世界冠軍獎盃了！',tail:'，換你挑戰看看'}];
+ hint:'兩顆一樣的碰在一起，就會前進下一站',got:n=>'拿下「'+n+'」',retry:'再接再厲，獎盃還在等小羊',win:'冠軍賽季篇全破！',share:n=>'我在困難關卡陪 F1 車手 Kimi 拿下「'+n+'」',cup:n=>'我只用 '+n+' 顆球，就陪 F1 車手 Kimi 抱回世界冠軍獎盃了！（困難關卡全破）',call:'把一樣的照片合在一起，從首勝一路合到世界冠軍獎盃，換你挑戰看看'}];
 let M,N,LV,DROP,TIER,PH,TAG,IMG;const use=m=>{M=m;({LV,DROP,TIER,PH,TAG,IMG}=m);N=LV.length};
 const BW=400,TOPY=138,FLOOR=606,WH=620; // 箱子：寬、警戒線、地板、總高
 
@@ -423,7 +423,7 @@ let sure=0;$('again2').addEventListener('click',()=>{if(won&&!over)return;const 
 const sndText=()=>{$('snd').textContent='音效：'+(sound?'開':'關');$('snd').setAttribute('aria-pressed',sound)};
 $('shake').addEventListener('click',()=>{wake();shake();$('shake').blur()});
 $('snd').addEventListener('click',()=>{sound=!sound;wake();sndText();save();$('snd').blur()});
-$('copy').addEventListener('click',async()=>{const t=won?M.cup(drops)+M.tail.slice(1):M.share(LV[seen-1][2])+' 得分 '+score+M.tail;try{await navigator.clipboard.writeText(t+'\nhttps://gokimi12.github.io/kimi-grow/');$('copy').textContent='已複製'}catch(e){$('copy').textContent='請截圖'}});
+$('copy').addEventListener('click',async()=>{const t='🐑 網頁小遊戲《小羊長大了》\n'+(won?M.cup(drops):M.share(LV[seen-1][2])+'（第 '+seen+' 層，共 '+N+' 層），得分 '+score)+'\n'+M.call+'：';try{await navigator.clipboard.writeText(t+'\nhttps://gokimi12.github.io/kimi-grow/');$('copy').textContent='已複製'}catch(e){$('copy').textContent='請截圖'}});
 
 /* ---------- 每一格畫面 ---------- */
 function put(i,x,y,ang,pa,k=1){const r=LV[i][0]*k;c.save();c.translate(x,y);
