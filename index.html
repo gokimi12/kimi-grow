@@ -196,7 +196,7 @@ const stripR=()=>Math.min(18,(Math.min(W-24,500)/10)*.45);
 function build(){
  D=Math.min(devicePixelRatio||1,2.5);W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;
  cv.width=W*D;cv.height=H*D;
- const top=80,bot=100;s=Math.min((W-28)/BW,(H-top-bot)/WH);ox=(W-BW*s)/2;oy=top+Math.max(0,(H-top-bot-WH*s)*.5);
+ const top=92,bot=100;s=Math.min((W-28)/BW,(H-top-bot)/WH);ox=(W-BW*s)/2;oy=top+Math.max(0,(H-top-bot-WH*s)*.5);
  T=LV.map((q,i)=>{const R=q[0]*s*D;return sheet(R*2,R*2,g=>{g.translate(R,R);g.scale(R,R);tyre(i)})});
  F=LV.map((q,i)=>{const R=Math.max(24,q[0]*s*D*PH[i]);return sheet(R*2,R*2,g=>{g.beginPath();g.arc(R,R,R,0,TAU);g.clip();const m=IMG[i];if(m.complete&&m.naturalWidth){g.imageSmoothingQuality='high';g.drawImage(m,0,0,R*2,R*2)}else{g.fillStyle='#888';g.fill()}
   g.fillStyle=g.createLinearGradient(0,0,R*2,R*2);g.fillStyle.addColorStop(0,'rgba(255,255,255,.18)');g.fillStyle.addColorStop(.4,'rgba(255,255,255,0)');g.fill()})});
@@ -364,7 +364,7 @@ $('go').addEventListener('click',()=>{paused=false;pt=performance.now();$('conf'
 let sure=0;$('again2').addEventListener('click',()=>{const b=$('again2');if(!drops||over||performance.now()<sure){sure=0;b.textContent='重新開始';reset()}else{sure=performance.now()+2500;b.textContent='再按一次重來';setTimeout(()=>{b.textContent='重新開始'},2500)}b.blur()});
 const sndText=()=>{$('snd').textContent='音效：'+(sound?'開':'關');$('snd').setAttribute('aria-pressed',sound)};
 $('snd').addEventListener('click',()=>{sound=!sound;wake();sndText();save();$('snd').blur()});
-$('copy').addEventListener('click',async()=>{const t=(seen===10?'我養出世界冠軍 Kimi 了！':'我把 Kimi 養到「'+LV[seen-1][2]+'」')+' 得分 '+score+'，換你養養看';try{await navigator.clipboard.writeText(t);$('copy').textContent='已複製'}catch(e){$('copy').textContent='請截圖'}});
+$('copy').addEventListener('click',async()=>{const t=(seen===10?'我養出世界冠軍 Kimi 了！':'我把 Kimi 養到「'+LV[seen-1][2]+'」')+' 得分 '+score+'，換你養養看';try{await navigator.clipboard.writeText(t+'\nhttps://gokimi12.github.io/kimi-grow/');$('copy').textContent='已複製'}catch(e){$('copy').textContent='請截圖'}});
 
 /* ---------- 每一格畫面 ---------- */
 function put(i,x,y,ang,pa,k=1){const r=LV[i][0]*k;c.save();c.translate(x,y);
