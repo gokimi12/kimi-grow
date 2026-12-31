@@ -113,7 +113,7 @@ const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d'),TAU=Math.
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const {Engine,Bodies,Body,Composite,Events}=Matter;
 /* 想調整遊戲改這裡：[半徑, 顏色, 名稱] 由小到大，照片是 img/01.jpg 到 img/10.jpg */
-const LV=[[18,'#c3d2dc','小小孩 Kimi'],[24,'#75d9eb','卡丁車小將'],[31,'#8fb0c8','西裝小紳士'],[39,'#00a9ce','蒙札 F4 冠軍'],[48,'#d3dfe6','F2 新星'],
+const LV=[[18,'#c3d2dc','小小孩 Kimi'],[24,'#75d9eb','卡丁車小將'],[31,'#8fb0c8','西裝小紳士'],[39,'#00a9ce','F4 總冠軍'],[48,'#d3dfe6','F2 新星'],
 [58,'#3fb6d6','F1 新人'],[69,'#12334b','中國站冠軍'],[81,'#0b7596','蒙札主場冠軍'],[95,'#3d6a8c','墨西哥封王'],[111,'#d8ad4e','世界冠軍！']];
 const DROP=[0,0,0,1,1,1,2,2,3,4]; // 會掉下來的輪胎與機率
 const BW=400,TOPY=138,FLOOR=606,WH=620; // 箱子：寬、警戒線、地板、總高
@@ -167,7 +167,7 @@ function lambHead(T,pose){
 
 /* ---------- 收藏徽章（半徑 1 的座標）：0 一般、1 特殊成就、2 分站冠軍、3 世界冠軍 ---------- */
 const TIER=[0,0,0,1,0,0,2,2,2,3],PH=[.87,.87,.87,.8,.87,.87,.765,.765,.765,.765];
-const TAG={3:'MONZA 2022',6:'CHINA 2026',7:'MONZA 2026',8:'MEXICO 2026',9:'WORLD CHAMPION'};
+const TAG={3:'F4 2022',6:'CHINA 2026',7:'MONZA 2026',8:'MEXICO 2026',9:'WORLD CHAMPION'};
 const silver=()=>lin(-.7,-.7,.7,.7,'#fcfeff','#a6b6c2','#e5edf2','#7a8c9b','#d1dce4'),goldM=()=>lin(-.7,-.7,.7,.7,'#f6e2ab','#d8ad4e','#a87a27','#e9c877','#8f641c');
 function arcText(s,R,h,f){g2.save();g2.scale(.01,.01);g2.font=`700 ${h*100}px "Titillium Web",sans-serif`;g2.textAlign='center';g2.textBaseline='middle';g2.fillStyle=f;
  const w=[...s].map(q=>g2.measureText(q).width+h*14),sum=w.reduce((a,b)=>a+b),n=Math.max(1,Math.floor(TAU*R*100/(sum+h*120)));
